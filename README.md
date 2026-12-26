@@ -6,7 +6,7 @@ Adaptação do [projeto original](https://github.com/salesandrey/MaquinaRefriger
 
 ## Como rodar
 
-Requer o [Python 3](https://www.python.org/downloads/), sem bibliotecas externas. A janela usa o Tkinter, que já vem com o Python no Windows.
+Requer o [Python 3.9 ou mais novo](https://www.python.org/downloads/), sem bibliotecas externas. A janela usa o Tkinter, que já vem com o Python no Windows.
 
 Com janela:
 
@@ -34,6 +34,7 @@ No terminal, digite o valor de cada nota ou moeda, como `5` ou `0,50`. Use `canc
 
 - `maquina.py`: regras, caixa e troco
 - `tela.py`: janela com Tkinter
+- `imagens/`: imagens da janela
 - `main.py`: interface no terminal
 - `test_maquina.py` e `test_tela.py`: testes
 

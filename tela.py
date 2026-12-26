@@ -1,166 +1,158 @@
 import tkinter as tk
+from pathlib import Path
 
 from maquina import Maquina, SemTroco, descrever, formatar
 
-FUNDO = "#1f2933"
-CORPO = "#c62828"
-CORPO_ESCURO = "#8e1b1b"
-VIDRO = "#dff1f7"
-VISOR = "#0b1f14"
-VERDE = "#5dfc9b"
+IMAGENS = Path(__file__).parent / "imagens"
+
+CORPO = "#1b1f2b"
+PAINEL = "#0d1018"
+CLARO = "#f4ede4"
+SUAVE = "#8a92a8"
+DESTAQUE = "#f2a48f"
+APAGADO = "#59617a"
+ESCURO = "#2b2118"
 FONTE = "Segoe UI"
 
-CORES = {
-    10000: "#4aa3c7",
-    5000: "#d9883b",
-    2000: "#e3b92f",
-    1000: "#c9545a",
-    500: "#8d6bb0",
-    200: "#4f7fc0",
-    100: "#d9b65c",
-    50: "#c9ccd1",
-    25: "#d9b65c",
-    10: "#d9b65c",
-    5: "#c98a5e",
-}
+
+class Botao(tk.Label):
+    def __init__(self, pai, texto, comando, imagem, imagem_inativa, cor, tamanho=10):
+        super().__init__(
+            pai,
+            text=texto,
+            compound="center",
+            bg=CORPO,
+            font=(FONTE, tamanho, "bold"),
+            borderwidth=0,
+            highlightthickness=1,
+            highlightbackground=CORPO,
+            highlightcolor=CORPO,
+        )
+        self.comando = comando
+        self.imagens = {True: imagem, False: imagem_inativa}
+        self.cor = cor
+        self.bind("<Button-1>", lambda evento: self.invoke())
+        self.bind("<Return>", lambda evento: self.invoke())
+        self.bind("<space>", lambda evento: self.invoke())
+        self.bind("<<TraverseIn>>", lambda evento: self.config(highlightcolor=DESTAQUE))
+        self.bind("<FocusOut>", lambda evento: self.config(highlightcolor=CORPO))
+        self.ativar(True)
+
+    def ativar(self, ativo):
+        self.ativo = ativo
+        self.config(
+            image=self.imagens[ativo],
+            fg=self.cor if ativo else APAGADO,
+            cursor="hand2" if ativo else "",
+            takefocus=ativo,
+        )
+
+    def invoke(self):
+        if self.ativo:
+            self.comando()
 
 
 class Tela:
     def __init__(self, janela, maquina=None):
         self.maquina = maquina or Maquina()
-        self.botoes_dinheiro = []
+        self.botoes_dinheiro = {}
+        self.imagens = {
+            arquivo.stem: tk.PhotoImage(master=janela, file=arquivo)
+            for arquivo in IMAGENS.glob("*.png")
+        }
 
         janela.title("Máquina de Refrigerante")
-        janela.configure(bg=FUNDO)
         janela.resizable(False, False)
 
-        corpo = tk.Frame(janela, bg=CORPO, padx=20, pady=20)
-        corpo.pack(padx=24, pady=24)
+        self.vitrine = tk.Canvas(janela, width=760, height=640, highlightthickness=0)
+        self.vitrine.pack()
+        self.vitrine.create_image(0, 0, image=self.imagens["fundo"], anchor="nw")
+        for y in (175, 311, 447):
+            self.escrever(208, y, formatar(self.maquina.preco), CLARO, 9, "center")
 
-        self.criar_vitrine(corpo)
-        self.criar_painel(corpo)
+        self.criar_visor()
+        self.criar_dinheiro()
+        self.criar_acoes()
         self.atualizar(f"Refrigerante: {formatar(self.maquina.preco)}")
 
-    def criar_vitrine(self, corpo):
-        self.vitrine = tk.Canvas(
-            corpo, width=240, height=576, bg=VIDRO, highlightthickness=0
-        )
-        self.vitrine.grid(row=0, column=0, padx=(0, 20))
-        for linha in range(3):
-            topo = 40 + linha * 140
-            for coluna in range(3):
-                self.desenhar_lata(36 + coluna * 64, topo)
-            self.vitrine.create_rectangle(
-                0, topo + 82, 240, topo + 90, fill="#8fa7b3", outline=""
-            )
-        self.vitrine.create_rectangle(0, 452, 240, 576, fill=CORPO_ESCURO, outline="")
-        self.vitrine.create_rectangle(30, 466, 210, 562, fill="#15191d", outline="")
-
-    def desenhar_lata(self, x, y, marca="vitrine"):
-        self.vitrine.create_rectangle(
-            x, y + 6, x + 40, y + 76, fill="#e53935", outline="", tags=marca
-        )
-        self.vitrine.create_rectangle(
-            x, y + 32, x + 40, y + 48, fill="white", outline="", tags=marca
-        )
-        self.vitrine.create_oval(
-            x, y, x + 40, y + 12, fill="#cfd8dc", outline="#90a4ae", tags=marca
-        )
-        self.vitrine.create_oval(
-            x, y + 70, x + 40, y + 82, fill="#b0bec5", outline="", tags=marca
+    def escrever(self, x, y, texto, cor, tamanho, ancora="nw"):
+        self.vitrine.create_text(
+            x, y, text=texto, fill=cor, font=(FONTE, tamanho, "bold"), anchor=ancora
         )
 
-    def criar_painel(self, corpo):
-        painel = tk.Frame(corpo, bg=CORPO)
-        painel.grid(row=0, column=1, sticky="n")
+    def posicionar(self, x, y, elemento, ancora="nw", **tamanho):
+        self.vitrine.create_window(x, y, window=elemento, anchor=ancora, **tamanho)
 
-        visor = tk.Frame(painel, bg=VISOR, padx=14, pady=10)
-        visor.pack(fill="x")
-        self.valor = tk.Label(
-            visor, bg=VISOR, fg=VERDE, font=("Consolas", 22, "bold"), anchor="w"
+    def criar_texto(self, cor, fonte):
+        return tk.Label(
+            self.vitrine, bg=PAINEL, fg=cor, font=fonte, anchor="nw", justify="left"
         )
-        self.valor.pack(fill="x")
-        self.mensagem = tk.Label(
-            visor, bg=VISOR, fg=VERDE, font=(FONTE, 11), anchor="w"
-        )
-        self.mensagem.pack(fill="x")
 
+    def criar_visor(self):
+        self.mensagem = self.criar_texto(DESTAQUE, (FONTE, 11))
+        self.posicionar(408, 54, self.mensagem, width=288)
+        self.valor = self.criar_texto(CLARO, (FONTE, 22, "bold"))
+        self.posicionar(408, 80, self.valor, width=288)
+        self.bandeja = self.criar_texto(CLARO, (FONTE, 9))
+        self.posicionar(408, 442, self.bandeja, width=288, height=148)
+
+    def criar_dinheiro(self):
         valores = sorted(self.maquina.caixa, reverse=True)
-        self.criar_botoes(painel, "Notas", [v for v in valores if v >= 200])
-        self.criar_botoes(painel, "Moedas", [v for v in valores if v < 200])
+        self.escrever(392, 146, "Notas", SUAVE, 10)
+        for posicao, valor in enumerate(v for v in valores if v >= 200):
+            x = 442 + posicao % 3 * 110
+            y = 192 + posicao // 3 * 48
+            self.criar_dinheiro_botao(x, y, valor, formatar(valor), "nota", CLARO)
 
-        acoes = tk.Frame(painel, bg=CORPO)
-        acoes.pack(fill="x", pady=(16, 0))
-        acoes.columnconfigure((0, 1), weight=1, uniform="acoes")
-        self.botao_comprar = tk.Button(
-            acoes,
-            text="Comprar",
-            command=self.comprar,
-            fg="white",
-            disabledforeground="#90a4ae",
-            font=(FONTE, 12, "bold"),
-            relief="flat",
-            pady=6,
-        )
-        self.botao_comprar.grid(row=0, column=0, sticky="ew", padx=(0, 4))
-        self.botao_cancelar = tk.Button(
-            acoes,
-            text="Cancelar",
-            command=self.cancelar,
-            bg="#37474f",
-            fg="white",
-            disabledforeground="#90a4ae",
-            font=(FONTE, 12, "bold"),
-            relief="flat",
-            pady=6,
-        )
-        self.botao_cancelar.grid(row=0, column=1, sticky="ew", padx=(4, 0))
+        self.escrever(392, 272, "Moedas", SUAVE, 10)
+        for posicao, valor in enumerate(v for v in valores if v < 200):
+            texto = formatar(valor).removeprefix("R$ ")
+            x = 420 + posicao * 66
+            self.criar_dinheiro_botao(x, 324, valor, texto, "moeda", ESCURO)
 
-        self.bandeja = tk.Label(
-            painel,
-            bg="#15191d",
-            fg="white",
-            font=(FONTE, 10),
-            height=9,
-            anchor="nw",
-            justify="left",
-            padx=12,
-            pady=8,
+    def criar_dinheiro_botao(self, x, y, valor, texto, tipo, cor):
+        imagem = "nota" if tipo == "nota" else f"moeda_{valor}"
+        botao = Botao(
+            self.vitrine,
+            texto,
+            lambda: self.inserir(valor),
+            self.imagens[imagem],
+            self.imagens[f"{tipo}_off"],
+            cor,
         )
-        self.bandeja.pack(fill="x", pady=(16, 0))
+        self.posicionar(x, y, botao, "center")
+        self.botoes_dinheiro[valor] = botao
 
-    def criar_botoes(self, painel, titulo, valores):
-        tk.Label(
-            painel, text=titulo, bg=CORPO, fg="white", font=(FONTE, 11, "bold")
-        ).pack(anchor="w", pady=(12, 2))
-        grade = tk.Frame(painel, bg=CORPO)
-        grade.pack(fill="x")
-        for posicao, valor in enumerate(valores):
-            botao = tk.Button(
-                grade,
-                text=formatar(valor),
-                command=lambda valor=valor: self.inserir(valor),
-                bg=CORES[valor],
-                fg="#111111",
-                font=(FONTE, 10, "bold"),
-                width=10,
-                relief="flat",
-                pady=4,
-            )
-            botao.grid(row=posicao // 3, column=posicao % 3, padx=2, pady=2)
-            self.botoes_dinheiro.append(botao)
+    def criar_acoes(self):
+        self.botao_comprar = Botao(
+            self.vitrine,
+            "Comprar",
+            self.comprar,
+            self.imagens["comprar"],
+            self.imagens["comprar_off"],
+            "white",
+            12,
+        )
+        self.posicionar(492, 394, self.botao_comprar, "center")
+        self.botao_cancelar = Botao(
+            self.vitrine,
+            "Cancelar",
+            self.cancelar,
+            self.imagens["cancelar"],
+            self.imagens["cancelar_off"],
+            CLARO,
+            11,
+        )
+        self.posicionar(657, 394, self.botao_cancelar, "center")
 
     def atualizar(self, mensagem):
         self.valor.config(text=f"Pago: {formatar(self.maquina.pago)}")
         self.mensagem.config(text=mensagem)
         pronto = self.maquina.falta == 0
-        self.botao_comprar.config(
-            state="normal" if pronto else "disabled",
-            bg="#2e7d32" if pronto else "#37474f",
-        )
-        self.botao_cancelar.config(state="normal" if self.maquina.pago else "disabled")
-        for botao in self.botoes_dinheiro:
-            botao.config(state="disabled" if pronto else "normal")
+        self.botao_comprar.ativar(pronto)
+        self.botao_cancelar.ativar(self.maquina.pago > 0)
+        for botao in self.botoes_dinheiro.values():
+            botao.ativar(not pronto)
 
     def mostrar_bandeja(self, titulo="", dinheiro=None):
         linhas = [titulo, descrever(dinheiro)] if dinheiro else [titulo]
@@ -186,7 +178,9 @@ class Tela:
             self.mostrar_bandeja("Dinheiro devolvido:", self.maquina.cancelar())
             self.atualizar("Sem troco para esse valor")
             return
-        self.desenhar_lata(100, 474, "entregue")
+        self.vitrine.create_image(
+            208, 562, image=self.imagens["lata"], tags="entregue"
+        )
         if troco:
             total = sum(valor * quantidade for valor, quantidade in troco.items())
             self.mostrar_bandeja(f"Troco: {formatar(total)}", troco)
