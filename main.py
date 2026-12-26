@@ -1,10 +1,7 @@
-"""Máquina de refrigerante no terminal."""
-
 from maquina import Maquina, SemTroco, ValorInvalido, formatar, ler_valor
 
 
 def descrever(dinheiro):
-    """Lista notas e moedas: "2 notas de R$ 2,00"."""
     linhas = []
     for valor, quantidade in sorted(dinheiro.items(), reverse=True):
         tipo = "nota" if valor >= 200 else "moeda"
@@ -21,7 +18,6 @@ def devolver(maquina):
 
 
 def atender(maquina):
-    """Atende um cliente. Devolve False quando é para desligar a máquina."""
     print(f"\nRefrigerante: {formatar(maquina.preco)}")
     while maquina.falta:
         texto = input(f"Faltam {formatar(maquina.falta)}. Insira uma nota ou moeda: ")

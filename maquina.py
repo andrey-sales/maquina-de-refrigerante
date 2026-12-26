@@ -1,11 +1,8 @@
-"""Regras da máquina de refrigerante. Todos os valores são em centavos."""
-
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 
 PRECO = 550
 
-# Notas e moedas aceitas, com a quantidade que começa no caixa.
 CAIXA_INICIAL = {
     10000: 0,
     5000: 10,
@@ -22,19 +19,18 @@ CAIXA_INICIAL = {
 
 
 class ValorInvalido(Exception):
-    """O valor não corresponde a uma nota ou moeda aceita."""
+    pass
 
 
 class SaldoInsuficiente(Exception):
-    """O cliente ainda não pagou o preço do refrigerante."""
+    pass
 
 
 class SemTroco(Exception):
-    """O caixa não tem notas e moedas para formar o troco."""
+    pass
 
 
 def ler_valor(texto):
-    """Converte textos como "5", "0,50" ou "R$ 2" para centavos."""
     limpo = texto.upper().replace("R$", "").strip().replace(",", ".")
     try:
         centavos = Decimal(limpo) * 100
@@ -46,17 +42,10 @@ def ler_valor(texto):
 
 
 def formatar(centavos):
-    """Formata centavos como dinheiro: 550 vira "R$ 5,50"."""
     return f"R$ {centavos // 100},{centavos % 100:02d}"
 
 
 def calcular_troco(valor, caixa):
-    """Escolhe as notas e moedas do troco, das maiores para as menores.
-
-    Devolve {valor: quantidade}, ou None se o caixa não consegue formar o valor.
-    Quando a nota maior não leva a um troco exato, tenta com menos notas dela:
-    sem moedas de R$ 1, por exemplo, R$ 6 sai como três notas de R$ 2.
-    """
     disponiveis = sorted((v for v in caixa if caixa[v] > 0), reverse=True)
 
     @lru_cache(maxsize=None)
@@ -97,16 +86,13 @@ class Maquina:
         self.inserido[valor] = self.inserido.get(valor, 0) + 1
 
     def cancelar(self):
-        """Devolve exatamente as notas e moedas que o cliente inseriu."""
         devolvido, self.inserido = self.inserido, {}
         return devolvido
 
     def comprar(self):
-        """Conclui a venda e devolve o troco. Se falhar, nada muda no caixa."""
         if self.falta:
             raise SaldoInsuficiente(self.falta)
 
-        # O dinheiro do cliente entra no caixa e já pode servir de troco.
         caixa = dict(self.caixa)
         for valor, quantidade in self.inserido.items():
             caixa[valor] += quantidade
