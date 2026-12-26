@@ -1,0 +1,276 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: linear-gradient(#11141c, #0b0d13) fixed;
+  color: #f4ede4;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+h2 {
+  margin: 14px 0 8px;
+  color: #8a92a8;
+  font-size: 14px;
+}
+
+.maquina {
+  position: relative;
+  display: grid;
+  grid-template-columns: 320px 320px;
+  gap: 24px;
+  padding: 24px;
+  border: 1.5px solid #353b4e;
+  border-radius: 28px;
+  background: #1b1f2b;
+  box-shadow: 0 12px 30px #0008;
+}
+
+.produtos,
+.painel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vitrine {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  outline: 3px solid #0d1018;
+}
+
+.vitrine img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.preco {
+  position: absolute;
+  top: 30.6%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.preco:nth-of-type(2) {
+  top: 62.4%;
+}
+
+.preco:nth-of-type(3) {
+  top: 94.2%;
+}
+
+.saida {
+  flex: 1;
+  min-height: 104px;
+  margin-top: 20px;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 10px;
+  overflow: hidden;
+  border: 2px solid #0d1018;
+  border-radius: 16px;
+  background: linear-gradient(#05060a, #171b27);
+}
+
+#lata {
+  animation: cair 0.45s ease-in;
+}
+
+@keyframes cair {
+  from {
+    transform: translateY(-110px) rotate(-14deg);
+  }
+}
+
+.visor {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #0d1018;
+}
+
+#mensagem {
+  color: #f2a48f;
+}
+
+#pago {
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+button {
+  border: 1px solid #ffffff17;
+  color: #f4ede4;
+  font: 700 14px "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.15s, transform 0.1s;
+}
+
+button:hover:enabled {
+  filter: brightness(1.12);
+}
+
+button:active:enabled {
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: 2px solid #f2a48f;
+  outline-offset: 2px;
+}
+
+button:disabled {
+  background: #222736 !important;
+  border-color: #ffffff08 !important;
+  color: #6d7590 !important;
+  box-shadow: none;
+  cursor: default;
+}
+
+.notas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 10px;
+}
+
+.notas button,
+#cancelar {
+  min-height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(#363d52, #2c3244);
+  box-shadow: 0 2px 3px #0005;
+}
+
+.moedas {
+  display: flex;
+  justify-content: space-between;
+}
+
+.moedas button {
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 50%;
+  color: #2b2118;
+  font-size: 13px;
+  box-shadow: inset 0 0 0 5px #ffffff2e, inset 0 0 0 6px #0002, 0 2px 4px #0006;
+}
+
+.moedas button:disabled {
+  box-shadow: inset 0 0 0 5px #ffffff08;
+}
+
+.ouro {
+  background: linear-gradient(135deg, #f3dda2, #b98f45);
+}
+
+.prata {
+  background: linear-gradient(135deg, #eef1f4, #9aa2ad);
+}
+
+.cobre {
+  background: linear-gradient(135deg, #e8b591, #a4673f);
+}
+
+.bicolor {
+  background: radial-gradient(circle, #dfe3e8 0 20px, #cfa85c 21px);
+}
+
+.acoes {
+  display: grid;
+  grid-template-columns: 200fr 110fr;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+#comprar {
+  min-height: 46px;
+  border-color: #ffffff38;
+  border-radius: 10px;
+  background: linear-gradient(#d94a55, #c23443);
+  color: white;
+  font-size: 16px;
+}
+
+#bandeja {
+  flex: 1;
+  min-height: 170px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #0d1018;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: pre-line;
+}
+
+@media (max-width: 760px) {
+  body {
+    padding: 10px;
+    place-items: start center;
+  }
+
+  .maquina {
+    grid-template-columns: minmax(0, 360px);
+    gap: 12px;
+    padding: 14px;
+    border-radius: 22px;
+  }
+
+  .vitrine {
+    aspect-ratio: 320 / 140;
+  }
+
+  .preco {
+    top: 93.6%;
+  }
+
+  .preco:nth-of-type(n + 2) {
+    display: none;
+  }
+
+  .saida {
+    flex: none;
+    min-height: 78px;
+    margin-top: 12px;
+    padding-bottom: 6px;
+  }
+
+  h2 {
+    margin: 10px 0 6px;
+  }
+
+  .acoes {
+    margin: 14px 0;
+  }
+
+  #bandeja {
+    min-height: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

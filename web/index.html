@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Máquina de Refrigerante</title>
+  <meta name="description" content="Insira notas e moedas, pegue a bebida e receba o troco.">
+  <meta name="theme-color" content="#0e1017">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Máquina de Refrigerante">
+  <meta property="og:description" content="Insira notas e moedas, pegue a bebida e receba o troco.">
+  <meta property="og:url" content="https://andrey-sales.github.io/maquina-de-refrigerante/">
+  <meta property="og:image" content="https://andrey-sales.github.io/maquina-de-refrigerante/social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icone.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="maquina">
+    <h1>Máquina de Refrigerante</h1>
+    <section class="produtos">
+      <div class="vitrine">
+        <img src="vitrine.png" width="320" height="428" alt="Vitrine com latas de refrigerante">
+        <span class="preco"></span>
+        <span class="preco"></span>
+        <span class="preco"></span>
+      </div>
+      <div class="saida">
+        <img id="lata" src="lata.png" width="104" height="60" alt="Refrigerante entregue" hidden>
+      </div>
+    </section>
+    <section class="painel">
+      <div class="visor" role="status">
+        <p id="mensagem">Ligando a máquina...</p>
+        <p id="pago">Pago: R$ 0,00</p>
+      </div>
+      <h2>Notas</h2>
+      <div class="notas">
+        <button data-valor="10000" disabled>R$ 100,00</button>
+        <button data-valor="5000" disabled>R$ 50,00</button>
+        <button data-valor="2000" disabled>R$ 20,00</button>
+        <button data-valor="1000" disabled>R$ 10,00</button>
+        <button data-valor="500" disabled>R$ 5,00</button>
+        <button data-valor="200" disabled>R$ 2,00</button>
+      </div>
+      <h2>Moedas</h2>
+      <div class="moedas">
+        <button data-valor="100" class="bicolor" aria-label="R$ 1,00" disabled>1,00</button>
+        <button data-valor="50" class="prata" aria-label="R$ 0,50" disabled>0,50</button>
+        <button data-valor="25" class="ouro" aria-label="R$ 0,25" disabled>0,25</button>
+        <button data-valor="10" class="ouro" aria-label="R$ 0,10" disabled>0,10</button>
+        <button data-valor="5" class="cobre" aria-label="R$ 0,05" disabled>0,05</button>
+      </div>
+      <div class="acoes">
+        <button id="comprar" disabled>Comprar</button>
+        <button id="cancelar" disabled>Cancelar</button>
+      </div>
+      <p id="bandeja" role="status"></p>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
