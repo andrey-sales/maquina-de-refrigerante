@@ -1,20 +1,16 @@
-from maquina import Maquina, SemTroco, ValorInvalido, formatar, ler_valor
+from maquina import Maquina, SemTroco, ValorInvalido, descrever, formatar, ler_valor
 
 
-def descrever(dinheiro):
-    linhas = []
-    for valor, quantidade in sorted(dinheiro.items(), reverse=True):
-        tipo = "nota" if valor >= 200 else "moeda"
-        plural = "s" if quantidade > 1 else ""
-        linhas.append(f"  {quantidade} {tipo}{plural} de {formatar(valor)}")
-    return "\n".join(linhas)
+def mostrar(dinheiro):
+    for linha in descrever(dinheiro).splitlines():
+        print(f"  {linha}")
 
 
 def devolver(maquina):
     dinheiro = maquina.cancelar()
     if dinheiro:
         print("Pegue seu dinheiro de volta:")
-        print(descrever(dinheiro))
+        mostrar(dinheiro)
 
 
 def atender(maquina):
@@ -46,7 +42,7 @@ def atender(maquina):
     if troco:
         total = sum(valor * quantidade for valor, quantidade in troco.items())
         print(f"Seu troco: {formatar(total)}")
-        print(descrever(troco))
+        mostrar(troco)
     return True
 
 

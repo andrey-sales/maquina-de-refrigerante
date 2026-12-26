@@ -45,6 +45,15 @@ def formatar(centavos):
     return f"R$ {centavos // 100},{centavos % 100:02d}"
 
 
+def descrever(dinheiro):
+    linhas = []
+    for valor, quantidade in sorted(dinheiro.items(), reverse=True):
+        tipo = "nota" if valor >= 200 else "moeda"
+        plural = "s" if quantidade > 1 else ""
+        linhas.append(f"{quantidade} {tipo}{plural} de {formatar(valor)}")
+    return "\n".join(linhas)
+
+
 def calcular_troco(valor, caixa):
     disponiveis = sorted((v for v in caixa if caixa[v] > 0), reverse=True)
 

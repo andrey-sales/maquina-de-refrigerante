@@ -6,13 +6,21 @@ Adaptação do [projeto original](https://github.com/salesandrey/MaquinaRefriger
 
 ## Como rodar
 
-Requer o [Python 3](https://www.python.org/downloads/), sem bibliotecas externas.
+Requer o [Python 3](https://www.python.org/downloads/), sem bibliotecas externas. A janela usa o Tkinter, que já vem com o Python no Windows.
+
+Com janela:
+
+```bash
+python tela.py
+```
+
+No terminal:
 
 ```bash
 python main.py
 ```
 
-Digite o valor de cada nota ou moeda, como `5` ou `0,50`. Use `cancelar` para desistir da compra e `sair` para desligar a máquina.
+No terminal, digite o valor de cada nota ou moeda, como `5` ou `0,50`. Use `cancelar` para desistir da compra e `sair` para desligar a máquina.
 
 ## Regras
 
@@ -25,8 +33,9 @@ Digite o valor de cada nota ou moeda, como `5` ou `0,50`. Use `cancelar` para de
 ## Arquivos
 
 - `maquina.py`: regras, caixa e troco
+- `tela.py`: janela com Tkinter
 - `main.py`: interface no terminal
-- `test_maquina.py`: testes
+- `test_maquina.py` e `test_tela.py`: testes
 
 ## Testes
 
